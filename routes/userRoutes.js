@@ -4,6 +4,7 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
 const User = require("../models/User");
+const verifyToken = require("../middleware/authMiddleware");
 
 // ================= REGISTER USER =================
 
@@ -121,6 +122,33 @@ router.post("/login", async (req, res) => {
                 name: user.name,
                 email: user.email
             }
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+});
+
+// ================= GET USER PROFILE =================
+
+router.get("/profile", verifyToken, async (req, res) => {
+    try {
+        const user = await User.findById(req.user.id).select("-password");
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            message: "Profile fetched successfully",
+            user
         });
 
     } catch (error) {
